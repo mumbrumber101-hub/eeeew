@@ -165,7 +165,12 @@ function repositionPopups() {
             
             const currentLower = currentEntryName.toLowerCase();
             const linked = new Set(); // Track what we've already linked
-            let result = definition;
+            // A name in a source locator belongs to the citation, even when it is also a headword.
+            const savedCitations = [];
+            let result = definition.replace(/\[(?:A|D|MTM|PS|GD|CM|PG|MB)\b[^\]]*\]/g, citation => {
+                const index = savedCitations.push(citation) - 1;
+                return `[\uE000${index}\uE001]`;
+            });
             
             // Helper function to create slug from name
             function makeSlug(name) {
@@ -336,7 +341,7 @@ function repositionPopups() {
                 }
             }
             
-            return result;
+            return result.replace(/\[\uE000(\d+)\uE001\]/g, (_, index) => savedCitations[index]);
         }
 
 // Enhanced filtering, rendering, and navigation
@@ -456,19 +461,23 @@ function getSourceLabel(code) {
 }
 
 function decodeCitation(citation) {
-    const match = (citation || '').match(/^([A-Z]+)(?:\s*(B\d+))?:(\d+(?:-\d+)?)$/);
+    const match = (citation || '').match(/^(A|D|MTM|PS|GD|CM|PG|MB)\b(?:\s+B(\d+))?(?:\s*[:,]\s*|\s+(?=§))(.+)$/);
     if (!match) return citation;
 
-    const [, sourceCode, book, page] = match;
-    const sourceName = getSourceLabel(sourceCode);
-    const pageUnit = page.includes('-') ? 'pages' : 'page';
-    const pageLabel = `PDF viewer ${pageUnit}`;
-
-    if (book) {
-        const bookNum = book.replace('B', 'Book ');
-        return `${sourceName}, ${bookNum}, ${pageLabel} ${page}`;
+    const [, sourceCode, book, locator] = match;
+    let source = getSourceLabel(sourceCode);
+    if (sourceCode === 'MTM' && book) {
+        const volume = Number(book) <= 4 ? 'Tales of Chicago' : Number(book) <= 9 ? 'Tales of Midnight' : 'Argo';
+        source = `${volume}, Book ${book}`;
     }
-    return `${sourceName}, ${pageLabel} ${page}`;
+    if (/^\d+(?:[-–]\d+)?$/.test(locator)) {
+        const unit = /[-–]/.test(locator) ? 'pages' : 'page';
+        return `${source}, printed ${unit} ${locator}`;
+    }
+    if (locator.startsWith('§')) {
+        return `${source}, ${locator.replace(/^§§?\s*/, locator.startsWith('§§') ? 'sections ' : 'section ')}`;
+    }
+    return `${source}, ${locator}`;
 }
 
 const searchIndex = new Map();
