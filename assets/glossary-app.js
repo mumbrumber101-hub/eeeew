@@ -2132,9 +2132,22 @@ function renderEntryIndexBodyHtml(entry) {
     return `<div class="entry-definition">${entry.definition || ''}</div>${citations ? `<p class="entry-citations">${citations}</p>` : ''}`;
 }
 
+const carrEssaySections = new Map([
+    ['confession', 'carr-ref-11'],
+    ['transport-of-finnegan', 'tc0018'],
+    ['delancy-doll', 'vtmxn53900']
+]);
+
+function renderCarrEssayLink(entry) {
+    const section = carrEssaySections.get(generateSlug(entry.name));
+    if (!section) return '';
+    return `<p class="entry-definition"><a href="https://www.arriveateasterwine.com/post/what-terry-carr-saw#viewer-${section}" target="_blank" rel="noopener noreferrer" style="color:#43777B;text-decoration:none;border-bottom:none">What Terry Carr Saw</a></p>`;
+}
+
 function renderEntryBodyHtml(entry, searchTerms) {
     return `
         <p class="entry-definition">${highlightHtmlContent(linkifyDefinition(entry.definition, entry.name), searchTerms)}</p>
+        ${renderCarrEssayLink(entry)}
         ${renderEntryTools(entry)}
         ${renderTagButtons(entry.tags)}
         ${renderCitationSection(entry.citations, searchTerms)}
