@@ -2132,22 +2132,31 @@ function renderEntryIndexBodyHtml(entry) {
     return `<div class="entry-definition">${entry.definition || ''}</div>${citations ? `<p class="entry-citations">${citations}</p>` : ''}`;
 }
 
-const carrEssaySections = new Map([
-    ['confession', 'carr-ref-11'],
-    ['transport-of-finnegan', 'tc0018'],
-    ['delancy-doll', 'vtmxn53900']
+const relatedEssaySections = new Map([
+    ['confession', ['what-terry-carr-saw', 'carr-ref-11', 'What Terry Carr Saw']],
+    ['transport-of-finnegan', ['what-terry-carr-saw', 'tc0018', 'What Terry Carr Saw']],
+    ['delancy-doll', ['what-terry-carr-saw', 'vtmxn53900', 'What Terry Carr Saw']],
+    ['melchisedech', ['51-misc-laff-christmas-on-the-argo', 'xmaspsalm', 'Christmas on the Argo']],
+    ['st-brandon', ['51-misc-laff-christmas-on-the-argo', 'xmasduffey', 'Christmas on the Argo']],
+    ['land-of-behest', ['51-misc-laff-christmas-on-the-argo', 'xmasrock', 'Christmas on the Argo']],
+    ['judas', ['51-misc-laff-christmas-on-the-argo', 'xmascasey', 'Christmas on the Argo']],
+    ['szymansky-kasmir-w-casey', ['51-misc-laff-christmas-on-the-argo', 'xmasmaster', 'Christmas on the Argo']],
+    ['judas-prophecy', ['51-misc-laff-christmas-on-the-argo', 'xmasprophecy', 'Christmas on the Argo']],
+    ['man-of-mystery', ['51-misc-laff-christmas-on-the-argo', 'xmasnames', 'Christmas on the Argo']],
+    ['stone-margaret', ['51-misc-laff-christmas-on-the-argo', 'xmasn7', 'Christmas on the Argo']]
 ]);
 
-function renderCarrEssayLink(entry) {
-    const section = carrEssaySections.get(generateSlug(entry.name));
-    if (!section) return '';
-    return `<p class="entry-definition"><a href="https://www.arriveateasterwine.com/post/what-terry-carr-saw#viewer-${section}" target="_blank" rel="noopener noreferrer" style="color:#43777B;text-decoration:none;border-bottom:none">What Terry Carr Saw</a></p>`;
+function renderRelatedEssayLink(entry) {
+    const link = relatedEssaySections.get(generateSlug(entry.name));
+    if (!link) return '';
+    const [post, section, title] = link;
+    return `<p class="entry-definition"><a href="https://www.arriveateasterwine.com/post/${post}#viewer-${section}" target="_blank" rel="noopener noreferrer" style="color:#43777B;text-decoration:none;border-bottom:none">${title}</a></p>`;
 }
 
 function renderEntryBodyHtml(entry, searchTerms) {
     return `
         <p class="entry-definition">${highlightHtmlContent(linkifyDefinition(entry.definition, entry.name), searchTerms)}</p>
-        ${renderCarrEssayLink(entry)}
+        ${renderRelatedEssayLink(entry)}
         ${renderEntryTools(entry)}
         ${renderTagButtons(entry.tags)}
         ${renderCitationSection(entry.citations, searchTerms)}
