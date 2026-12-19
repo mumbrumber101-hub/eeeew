@@ -7,6 +7,86 @@ if(window.self!==window.top)document.documentElement.classList.add("aae-embedded
         const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
         const availableLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']; // Complete glossary
 
+        // Retain published links, including bookmark and comparison URLs.
+        const previousHeadwords = new Map([
+            [
+                "Alarac's Sword",
+                "Alaric's Sword"
+            ],
+            [
+                "Argo Twelve and a Half",
+                "Argo Twelve and Half"
+            ],
+            [
+                "Ascend into the day",
+                "Ascend into the city"
+            ],
+            [
+                "Bjork (Swede)",
+                "Bjonk (Swede)"
+            ],
+            [
+                "Cassidy",
+                "Cassady"
+            ],
+            [
+                "Kristjanses (Swede)",
+                "Knistjanses (Swede)"
+            ],
+            [
+                "Lost Years (The Seven)",
+                "Lost Years (The Seven"
+            ],
+            [
+                "Maleficient",
+                "Maleficent"
+            ],
+            [
+                "Megère (Ship on Master Map)",
+                "Megčre (Ship on Master Map)"
+            ],
+            [
+                "N (code name for Gregory McColum Papadiabolous)",
+                "N (code name for Gregory Noonan McColum)"
+            ],
+            [
+                "Ronald's Horn",
+                "Roland's Horn"
+            ],
+            [
+                "Sangre del Cristo",
+                "San gre del Cristo"
+            ],
+            [
+                "Simuka",
+                "Sirnuka"
+            ],
+            [
+                "Swede Bjork",
+                "Swede Bjonk"
+            ],
+            [
+                "Swede Kristjanses",
+                "Swede Knistjanses"
+            ],
+            [
+                "Torre del Marfil",
+                "Torre del Marifi"
+            ],
+            [
+                "Weimar",
+                "Weinar"
+            ],
+            [
+                "Yoder, Art (One Shot)",
+                "Yoder, Ant (One Shot)"
+            ]
+        ]);
+        const updatedFragments = new Map([...previousHeadwords.keys()].map(name => [nameToFragment(name), generateSlug(name)]));
+        function resolveFragment(value) {
+            return updatedFragments.get(value) || value;
+        }
+
         // Build cross-reference index: name → slug
         // Common-noun headwords are indexed (so explicit "See" pointers resolve)
         // but excluded from prose auto-linking, where they produce spurious links.
@@ -16,30 +96,30 @@ if(window.self!==window.top)document.documentElement.classList.add("aae-embedded
         allEntries.forEach(entry => {
             const name = entry.name.trim();
             if (name) { // Index short names for explicit references, including Joy and X.
-                const slug = name
-                    .toLowerCase()
-                    .replace(/['']/g, '')
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-+|-+$/g, '')
-                    .substring(0, 60);
+                const slug = generateSlug(name);
                 xrefIndex.set(name.toLowerCase(), { name, slug });
                 if (name.length >= 4 && !xrefStoplist.has(name.toLowerCase())) {
                     xrefNames.push(name);
                 }
             }
         });
+        // Match the whole balloon name before “Argo Twelve”, in either spelling.
+        const balloonNames = ['Argo Twelve and a Half', 'Argo Twelve and Half'];
+        const balloon = balloonNames.map(n => xrefIndex.get(n.toLowerCase())).find(Boolean);
+        if (balloon) {
+            for (const alias of balloonNames) {
+                if (xrefIndex.has(alias.toLowerCase())) continue;
+                xrefIndex.set(alias.toLowerCase(), balloon);
+                xrefNames.push(alias);
+            }
+        }
         // Sort by length descending (match longer names first)
         xrefNames.sort((a, b) => b.length - a.length);
 
         // Build slug → entry lookup for popup system
         const slugToEntry = new Map();
         allEntries.forEach(entry => {
-            const slug = entry.name
-                .toLowerCase()
-                .replace(/['']/g, '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '')
-                .substring(0, 60);
+            const slug = generateSlug(entry.name);
             slugToEntry.set(slug, entry);
         });
 
@@ -157,6 +237,28 @@ function repositionPopups() {
             while (popupStack.length > 0) {
                 closePopup();
             }
+        }
+
+        // These exceptions affect automatic links only. Keep explicit “See” references.
+        function proseTarget(name, entry, before, after) {
+            if (name === 'Archipelago' && /<em>\s*$/.test(before) && /^\s*<\/em>/.test(after)) return null;
+            if (name === 'Paul' && /^\s+the Eleventh\b/.test(after)) return null;
+            if (name === 'Paradise' && entry === 'Bird of Paradise') return null;
+            if (name === 'Michael' && entry === 'Garfield, Charlotte') return null;
+            if (name === 'Biloxi' && ['Bait Bucket', 'Chair', 'Fish'].includes(entry)) {
+                return xrefIndex.get('brannagan, john joseph biloxi');
+            }
+            if (name === 'Patrick') {
+                if (['Brush', 'Purgatory'].includes(entry)) {
+                    return xrefIndex.get('irish saint and magician (patrick plunket)');
+                }
+                if (['Boxer', 'Bridge-playing', 'Firm, The', 'Stranahan, Norma', 'Stranahan, Timothy Navisius'].includes(entry)) {
+                    return xrefIndex.get('stranahan, patrick j.');
+                }
+                if (['Patrick J. Stranahan', 'Stranahan, Patrick J.'].includes(entry)) return null;
+            }
+            const target = xrefIndex.get(name.toLowerCase());
+            return target && target.name !== entry ? target : null;
         }
 
         function linkifyDefinition(definition, currentEntryName) {
@@ -330,7 +432,7 @@ function repositionPopups() {
                     }
 
                     if (!inTag && !inLink && !fragmentOfPhrase) {
-                        const info = xrefIndex.get(nameLower);
+                        const info = proseTarget(name, currentEntryName, before, result.slice(idx + match[0].length));
                         if (info) {
                             // Replace only first occurrence
                             const replacement = `<a href="#${info.slug}" class="xref" title="See: ${info.name.replace(/"/g, '&quot;')}">${getCmsStyleForName(info.name) === 'italic-foreign' ? renderCmsName(match[0], { style: 'italic-foreign' }) : escapeHtml(match[0])}</a>`;
@@ -425,6 +527,10 @@ function stripHtml(html) {
 }
 
 function generateSlug(name) {
+    return nameToFragment(previousHeadwords.get(name) || name);
+}
+
+function nameToFragment(name) {
     return (name || '')
         .toLowerCase()
         .replace(/['’]/g, '')
@@ -481,6 +587,7 @@ function decodeCitation(citation) {
 }
 
 const searchIndex = new Map();
+const knownTagNames = new Set(allEntries.flatMap(entry => (entry.tags || []).map(normalizeText)));
 
 function compactText(value) {
     return (value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -687,21 +794,35 @@ function expandSearchVariants(term, field = 'any') {
     return Array.from(variants);
 }
 
+// Distinguish printed pages from sections, even when the numbers coincide.
+function numericLocator(value) {
+    const m = normalizeText(value).match(/^(a|d|mb|gd|cm|mtm b\d+)\s*(:|§§?)\s*(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    return m && { key: m[1] + m[2][0], first: +m[3], last: +(m[4] || m[3]) };
+}
+
 function parseSearchQuery(query) {
     const text = (query || '').trim();
     if (!text) return [];
 
     const clauses = [];
-    const regex = /([a-z]+):\"([^\"]+)\"|([a-z]+):(\S+)|\"([^\"]+)\"|(\S+)/gi;
+    // Keep an MTM book number and its page or section together as one term.
+    const regex = /(?:([a-z]+):)?(?:"([^"]+)"|((?:mtm\s+b\d+\s*[:§]§?\s*)?\S+))/gi;
     let match;
 
     while ((match = regex.exec(text)) !== null) {
-        const rawField = match[1] || match[3] || '';
-        const rawValue = match[2] || match[4] || match[5] || match[6] || '';
-        const field = normalizeSearchField(rawField);
-        const value = normalizeText(rawValue.replace(/^\"|\"$/g, ''));
+        let field = normalizeSearchField(match[1]);
+        // In A:27 the initial A belongs to the locator, not a search field.
+        const rawValue = field === 'any' && match[1] ? match[0] : match[2] || match[3];
+        const value = normalizeText(rawValue.replace(/^"|"$/g, ''));
         if (!value) continue;
 
+        const locator = (field === 'any' || field === 'citation') && numericLocator(value);
+        if (locator) field = 'citation';
+        const exactCitation = field === 'citation' && !!match[2];
+        const source = field === 'source' && sourceLookupMap.get(value);
+        if (field === 'any' && match[0] === text && value.length === 1 && xrefIndex.has(value)) {
+            field = 'headword';
+        }
         const shouldKeep = field !== 'any' || /[:\d]/.test(rawValue) || value.length > 1;
         if (!shouldKeep) continue;
 
@@ -709,6 +830,7 @@ function parseSearchQuery(query) {
         clauses.push({
             field,
             raw: rawValue,
+            source, locator, exactCitation,
             value,
             variants,
             compactVariants: variants.map(compactText).filter(Boolean),
@@ -908,11 +1030,21 @@ function getSearchMatchInfo(entry, searchClauses) {
             }
         };
 
-        if (clause.field === 'any') {
+        if (clause.field === 'headword') {
+            if (meta.nameLower === clause.value || (previousHeadwords.has(entry.name) && normalizeText(previousHeadwords.get(entry.name)) === clause.value)) consider('name', entry.name, { score: 760, kind: 'exact' });
+        } else if (clause.field === 'any') {
+            const former = previousHeadwords.get(entry.name);
+            if (former) consider('name', former, getBestVariantMatch(former, clause.variants, clause.compactVariants, { exact: 750, starts: 500, includes: 330, fuzzy: 0, tokens: [] }));
             consider('name', entry.name, getBestVariantMatch(entry.name, clause.variants, clause.compactVariants, { exact: 760, starts: 520, includes: 340, fuzzy: 215, tokens: meta.nameTokens }));
         }
 
-        if (clause.field === 'tag' || clause.field === 'any') {
+        // A full tag label must return the same entries as its filter button.
+        if (clause.field === 'tag' && knownTagNames.has(clause.value)) {
+            const index = meta.tagsList.indexOf(clause.value);
+            if (index !== -1) {
+                consider('tag', meta.tagsDisplayList[index], { score: 320, kind: 'exact', variant: clause.value });
+            }
+        } else if (clause.field === 'tag' || clause.field === 'any') {
             (meta.tagsList || []).forEach((tag, index) => {
                 const displayTag = (meta.tagsDisplayList || [])[index] || tag;
                 consider('tag', displayTag, getBestVariantMatch(tag, clause.variants, clause.compactVariants, { exact: clause.field === 'tag' ? 320 : 210, starts: clause.field === 'tag' ? 260 : 170, includes: clause.field === 'tag' ? 210 : 150, fuzzy: clause.field === 'tag' ? 145 : 110, tokens: meta.tagTokens }));
@@ -922,11 +1054,24 @@ function getSearchMatchInfo(entry, searchClauses) {
         if (clause.field === 'citation' || clause.field === 'any') {
             (meta.citationsList || []).forEach((citation, index) => {
                 const displayCitation = (meta.citationsDisplayList || [])[index] || citation.toUpperCase();
+                if (clause.locator || clause.exactCitation) {
+                    const query = clause.locator;
+                    const hit = numericLocator(citation);
+                    const exact = citation.replace(/–/g, '-') === clause.value.replace(/–/g, '-');
+                    const covers = !clause.exactCitation && query && hit && hit.key === query.key &&
+                        query.first === query.last && hit.first <= query.first && hit.last >= query.last;
+                    if (exact || covers) consider('citation', displayCitation, { score: exact ? 360 : 300, kind: 'citation' });
+                    return;
+                }
                 consider('citation', displayCitation, getBestVariantMatch(citation, clause.variants, clause.compactVariants, { exact: clause.field === 'citation' ? 360 : 240, starts: clause.field === 'citation' ? 300 : 190, includes: clause.field === 'citation' ? 250 : 170, fuzzy: 0, tokens: meta.citationTokens }));
             });
         }
 
-        if (clause.field === 'source' || clause.field === 'any') {
+        if (clause.source) {
+            if (meta.sourceCodes.includes(normalizeText(clause.source))) {
+                consider('source', getSourceLabel(clause.source), { score: 308, kind: 'exact' });
+            }
+        } else if (clause.field === 'source' || clause.field === 'any') {
             (meta.sourceCodes || []).forEach(sourceCode => {
                 consider('source', sourceCode.toUpperCase(), getBestVariantMatch(sourceCode, clause.variants, clause.compactVariants, { exact: clause.field === 'source' ? 300 : 180, starts: clause.field === 'source' ? 220 : 140, includes: clause.field === 'source' ? 180 : 110, fuzzy: 0, tokens: meta.sourceTokens }), 8);
             });
@@ -1041,7 +1186,7 @@ function getAvailableSources() {
 }
 
 function getCurrentHashSlug() {
-    return window.location.hash ? window.location.hash.slice(1) : '';
+    return resolveFragment(window.location.hash.slice(1));
 }
 
 function syncUrlState(hashSlug = getCurrentHashSlug()) {
@@ -2037,7 +2182,7 @@ function loadStateFromUrl() {
 
     compareState.slugs = (params.get('compare') || '')
         .split(',')
-        .map(slug => slug.trim())
+        .map(slug => resolveFragment(slug.trim()))
         .filter(Boolean);
     sanitizeCompareState();
 }
@@ -2262,6 +2407,7 @@ function renderEntries(entries, options = {}) {
 }
 
 function openPopup(slug, anchor) {
+    slug = resolveFragment(slug);
     const entry = slugToEntry.get(slug);
     if (!entry) return;
 
