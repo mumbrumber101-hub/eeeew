@@ -22,12 +22,24 @@ if(window.self!==window.top)document.documentElement.classList.add("aae-embedded
                 "Ascend into the city"
             ],
             [
+                "Babylonia Oceanica",
+                "Babylonia Oceania"
+            ],
+            [
                 "Bjork (Swede)",
                 "Bjonk (Swede)"
             ],
             [
                 "Cassidy",
                 "Cassady"
+            ],
+            [
+                "Enniscorthy and Mary Margaret Sweeny",
+                "Enniscorthy and Mary Sweeny"
+            ],
+            [
+                "Non-cups",
+                "Inertia"
             ],
             [
                 "Kristjanses (Swede)",
@@ -70,6 +82,10 @@ if(window.self!==window.top)document.documentElement.classList.add("aae-embedded
                 "Swede Knistjanses"
             ],
             [
+                "Sweeny, Mary Margaret",
+                "Sweeny, Mary"
+            ],
+            [
                 "Torre del Marfil",
                 "Torre del Marifi"
             ],
@@ -78,8 +94,16 @@ if(window.self!==window.top)document.documentElement.classList.add("aae-embedded
                 "Weinar"
             ],
             [
+                "World Consensus General",
+                "World Consensus"
+            ],
+            [
                 "Yoder, Art (One Shot)",
                 "Yoder, Ant (One Shot)"
+            ],
+            [
+                "Zabotski Folly (Zabotski House, Zabotski Happening)",
+                "Zabotski Folly (Zabotsky House, Zabotski Happening)"
             ]
         ]);
         const updatedFragments = new Map([...previousHeadwords.keys()].map(name => [nameToFragment(name), generateSlug(name)]));
@@ -578,6 +602,7 @@ function decodeCitation(citation) {
     }
     if (/^\d+(?:[-–]\d+)?$/.test(locator)) {
         const unit = /[-–]/.test(locator) ? 'pages' : 'page';
+        if (sourceCode === 'CM') return `${source}, provisional print ${unit} ${locator}`;
         return `${source}, printed ${unit} ${locator}`;
     }
     if (locator.startsWith('§')) {
@@ -1900,6 +1925,23 @@ function renderEntryTools(entry) {
     return `<div class="entry-tools">${renderCompareButton(generateSlug(entry.name))}</div>`;
 }
 
+// Print page numbers in the existing index are provisional. The pairs below
+// follow each definition in reading order, including repeated locators.
+const caseyReferences = new Map([["animated-marvels",[["CM:51","511"]]],["brain",[["CM:45","503"]]],["cannibalism",[["CM:46–47","505"]]],["care-perpetual",[["CM:53","513"]]],["casey-machine",[["CM:45–46","503"],["CM:47–48","506–507"],["CM:48–49","507–509"],["CM:50–52","508, 510, 512"],["CM:46–47","505, 509"],["CM:51–52","511–512"],["CM:51–53","511–513"],["CM:54","514"],["CM, Addenda","515–516"]]],["chaldee",[["CM:52","512"]]],["coin-parlor",[["CM:45","503"]]],["condensors",[["CM:48","507"]]],["conscience",[["CM:48","507"]]],["continuous-flow-federal-funding",[["CM:52–53","512–513"]]],["counterpart-funds",[["CM:52–53","513"]]],["death",[["CM:46","504"],["CM:51","511"],["CM:46","505"]]],["duckhunter-crissie",[["CM:45","503–504"],["CM:45","504"]]],["duckhunter-george",[["CM:45","503–504"],["CM:45–46","504"]]],["earth",[["CM:50–51","510"]]],["federal-funding-continuous-flow",[["CM:52–53","513"],["CM:52–53","512–513"]]],["ford-alexandrine",[["CM:49","508–509"]]],["general-judgment",[["CM:46","504"]]],["ghostliness",[["CM, Addenda","515–516"]]],["giant-s",[["CM:53","513"]]],["guardian-perpetual",[["CM:53","513"]]],["guardians",[["CM:45","504"]]],["hubbard-street",[["CM:45","503"]]],["hypocrisy",[["CM:48","507"]]],["ideas",[["CM:48","506–507"]]],["januarius-ohiggins",[["CM:48","507"]]],["journal",[["CM:45","503"]]],["last-judgement",[["CM:46","504"]]],["life",[["CM:48–50","507–510"]]],["mcsorley-josephine",[["CM:47","506"]]],["ohiggins-januarius",[["CM:48","507"],["CM:48–49","507–508"]]],["old-dogs-lying-in-the-sun",[["CM:50–51","510"]]],["prescott-newton",[["CM:45","503"],["CM:47–48","506–507"],["CM, Addenda","515"]]],["questions-382-383-baltimore-catechism",[["CM:51","511"]]],["remember-it",[["CM:52","512"],["CM:52–53","512–513"]]],["the-baltimore-catechism",[["CM:51","511"]]],["underground-eagle",[["CM:47","506"]]],["wiper-the-giant",[["CM:53","513–514"]]]]);
+
+function caseyPageNote(entry) {
+    const pages = caseyReferences.get(generateSlug(entry.name));
+    if (!pages) return '';
+    const hasPrint = pages.some(([ref]) => ref.startsWith('CM:'));
+    const summary = hasPrint ? 'CM print pages provisional. See verified PDF pages.' : 'See the Addenda in the collected PDF.';
+    return `<details class="workbench-meta casey-pages" style="margin: .6em 0 0">
+        <summary style="cursor:pointer">${summary}</summary>
+        <p>References in order of appearance in this entry. Page numbers in the right column refer to the 602-page PDF of <em>More Than Melchisedech</em>.</p>
+        <table style="width:100%;text-align:left"><thead><tr><th scope="col">Citation</th><th scope="col">PDF pages</th></tr></thead><tbody>
+        ${pages.map(([ref, loc]) => `<tr><td>${escapeHtml(ref)}</td><td>${escapeHtml(loc)}</td></tr>`).join('')}
+        </tbody></table></details>`;
+}
+
 function renderCitationSection(citations, searchTerms, wrapperClass = 'entry-citations', labelClass = 'citations-label', listClass = 'citations-list') {
     if (!Array.isArray(citations) || citations.length === 0) return '';
     return `
@@ -2091,6 +2133,7 @@ function renderCompareCard(entry) {
                 <div class="compare-definition">${linkifyDefinition(entry.definition, entry.name)}</div>
                 ${renderTagButtons(entry.tags)}
                 ${renderCitationSection(entry.citations, [])}
+        ${caseyPageNote(entry)}
             </div>
         </article>
     `;
@@ -2305,6 +2348,7 @@ function renderEntryBodyHtml(entry, searchTerms) {
         ${renderEntryTools(entry)}
         ${renderTagButtons(entry.tags)}
         ${renderCitationSection(entry.citations, searchTerms)}
+        ${caseyPageNote(entry)}
         <div class="entry-research-slot"></div>
     `;
 }
@@ -2435,7 +2479,7 @@ function openPopup(slug, anchor) {
     card.style.zIndex = 1000 + popupStack.length;
     card.setAttribute('tabindex', '-1');
 
-    const citationsHtml = renderCitationSection(entry.citations, searchTerms, 'popup-citations', 'popup-citations-label', 'popup-citations-list');
+    const citationsHtml = renderCitationSection(entry.citations, searchTerms, 'popup-citations', 'popup-citations-label', 'popup-citations-list') + caseyPageNote(entry);
     const relatedHtml = renderRelatedEntries(entry, searchTerms);
 
     card.innerHTML = `
