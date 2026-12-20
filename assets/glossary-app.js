@@ -2322,6 +2322,10 @@ function renderEntryIndexBodyHtml(entry) {
 
 const relatedEssaySections = new Map();
 for (const [slug, link] of [
+    ['dirty-five-the', ['lafferty-and-alcohol', 'lant22', 'Lafferty and Alcohol']],
+    ['finnegan-john-a-solli', ['lafferty-and-alcohol', 'lant22', 'Lafferty and Alcohol']],
+    ['neanderthal-conspiracy-teras-species', ['lafferty-and-alcohol', 'lant22', 'Lafferty and Alcohol']],
+    ['bushmaster-joe', ['lafferty-and-alcohol', 'lant22', 'Lafferty and Alcohol']],
     ['the-broadway-oyster-house', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p16', 'Gary K. Wolfe on Lafferty']],
     ['epic', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
     ['book-of-life', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
