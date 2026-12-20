@@ -2320,7 +2320,8 @@ function renderEntryIndexBodyHtml(entry) {
     return `<div class="entry-definition">${entry.definition || ''}</div>${citations ? `<p class="entry-citations">${citations}</p>` : ''}`;
 }
 
-const relatedEssaySections = new Map([
+const relatedEssaySections = new Map();
+for (const [slug, link] of [
     ['the-broadway-oyster-house', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p16', 'Gary K. Wolfe on Lafferty']],
     ['epic', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
     ['book-of-life', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
@@ -2343,14 +2344,45 @@ const relatedEssaySections = new Map([
     ['szymansky-kasmir-w-casey', ['51-misc-laff-christmas-on-the-argo', 'xmasmaster', 'Christmas on the Argo']],
     ['judas-prophecy', ['51-misc-laff-christmas-on-the-argo', 'xmasprophecy', 'Christmas on the Argo']],
     ['man-of-mystery', ['51-misc-laff-christmas-on-the-argo', 'xmasnames', 'Christmas on the Argo']],
-    ['stone-margaret', ['51-misc-laff-christmas-on-the-argo', 'xmasn7', 'Christmas on the Argo']]
-]);
+    ['stone-margaret', ['51-misc-laff-christmas-on-the-argo', 'xmasn7', 'Christmas on the Argo']],
+    ['willy-jones-island', ['the-cliffs-that-laughed-1966-1968', 'dfil12415mob1', 'Cliffs That Laughed']],
+    ['finnegan-john-a-solli', ['the-cliffs-that-laughed-1966-1968', 'd8ftr20320', 'Cliffs That Laughed']],
+    ['lewis-don-timothy-lorrigan', ['the-cliffs-that-laughed-1966-1968', 'd8ftr20320', 'Cliffs That Laughed']],
+    ['jones-willy-island', ['the-cliffs-that-laughed-1966-1968', '9f1tq100642', 'Cliffs That Laughed']],
+    ['santee-charles', ['the-cliffs-that-laughed-1966-1968', '9f1tq100642', 'Cliffs That Laughed']],
+    ['casper-robert', ['the-cliffs-that-laughed-1966-1968', '9f1tq100642', 'Cliffs That Laughed']],
+    ['p-f-c-timothy-lorrigan', ['the-cliffs-that-laughed-1966-1968', '9f1tq100642', 'Cliffs That Laughed']],
+    ['coward-self-described', ['the-cliffs-that-laughed-1966-1968', '9f1tq100642', 'Cliffs That Laughed']],
+    ['don-lewis', ['the-cliffs-that-laughed-1966-1968', 'douqo86778', 'Cliffs That Laughed']],
+    ['courtois-marie-aka-the-golden-ogress', ['the-cliffs-that-laughed-1966-1968', 'douqo86778', 'Cliffs That Laughed']],
+    ['ward-fourteen', ['the-cliffs-that-laughed-1966-1968', 's4hyl126', 'Cliffs That Laughed']],
+    ['ti-ignatius', ['the-cliffs-that-laughed-1966-1968', 's4hyl126', 'Cliffs That Laughed']],
+    ['amoy', ['the-cliffs-that-laughed-1966-1968', 's4hyl126', 'Cliffs That Laughed']],
+    ['county-von-vinger', ['the-cliffs-that-laughed-1966-1968', 's4hyl126', 'Cliffs That Laughed']],
+    ['ali', ['the-cliffs-that-laughed-1966-1968', 's4hyl126', 'Cliffs That Laughed']],
+    ['jones-willy', ['the-cliffs-that-laughed-1966-1968', 'vvt59122440', 'Cliffs That Laughed']],
+    ['duffey-melchisedech', ['the-cliffs-that-laughed-1966-1968', 'busfx130', 'Cliffs That Laughed']],
+    ['talisman', ['the-cliffs-that-laughed-1966-1968', 'busfx130', 'Cliffs That Laughed']],
+    ['blackmail', ['the-cliffs-that-laughed-1966-1968', 'rxlbw3990', 'Cliffs That Laughed']],
+    ['confession', ['the-cliffs-that-laughed-1966-1968', 'rxlbw3990', 'Cliffs That Laughed']],
+    ['koch-letitia', ['the-cliffs-that-laughed-1966-1968', 'rxlbw3990', 'Cliffs That Laughed']],
+    ['big-house', ['the-cliffs-that-laughed-1966-1968', 'cliffs-cms-note-7', 'Cliffs That Laughed']],
+    ['carruthers-mary-catherine', ['the-cliffs-that-laughed-1966-1968', 'cliffs-note-talismans', 'Cliffs That Laughed']],
+    ['rattigan-mary-frances-polly-polyglot', ['the-cliffs-that-laughed-1966-1968', 'cliffs-note-talismans', 'Cliffs That Laughed']],
+    ['badger-game', ['the-cliffs-that-laughed-1966-1968', 'cliffs-cms-note-11', 'Cliffs That Laughed']],
+    ['israel-shirley', ['the-cliffs-that-laughed-1966-1968', 'cliffs-cms-note-11', 'Cliffs That Laughed']],
+    ['melchiades-mike', ['the-cliffs-that-laughed-1966-1968', 'cliffs-cms-note-11', 'Cliffs That Laughed']],
+    ['joint-account', ['the-cliffs-that-laughed-1966-1968', 'cliffs-cms-note-11', 'Cliffs That Laughed']]
+]) {
+    if (!relatedEssaySections.has(slug)) relatedEssaySections.set(slug, []);
+    relatedEssaySections.get(slug).push(link);
+}
 
 function renderRelatedEssayLink(entry) {
-    const link = relatedEssaySections.get(generateSlug(entry.name));
-    if (!link) return '';
-    const [post, section, title] = link;
-    return `<p class="entry-definition"><a href="https://www.arriveateasterwine.com/post/${post}#viewer-${section}" target="_blank" rel="noopener noreferrer" style="color:#43777B;text-decoration:none;border-bottom:none">${title}</a></p>`;
+    const links = relatedEssaySections.get(generateSlug(entry.name)) || [];
+    return links.map(([post, section, title]) =>
+        `<p class="entry-definition"><a href="https://www.arriveateasterwine.com/post/${post}#viewer-${section}" target="_blank" rel="noopener noreferrer" style="color:#43777B;text-decoration:none;border-bottom:none">${title}</a></p>`
+    ).join('');
 }
 
 function renderEntryBodyHtml(entry, searchTerms) {
