@@ -2321,6 +2321,18 @@ function renderEntryIndexBodyHtml(entry) {
 }
 
 const relatedEssaySections = new Map([
+    ['the-broadway-oyster-house', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p16', 'Gary K. Wolfe on Lafferty']],
+    ['epic', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
+    ['book-of-life', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p25', 'Gary K. Wolfe on Lafferty']],
+    ['duffey-melchisedech', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p27', 'Gary K. Wolfe on Lafferty']],
+    ['finnegan-john-a-solli', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p18', 'Gary K. Wolfe on Lafferty']],
+    ['finn-mccool', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p18', 'Gary K. Wolfe on Lafferty']],
+    ['fingal-the-hero', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p26', 'Gary K. Wolfe on Lafferty']],
+    ['carvings', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54n12', 'Gary K. Wolfe on Lafferty']],
+    ['homer', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p13', 'Gary K. Wolfe on Lafferty']],
+    ['ulysses', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p13', 'Gary K. Wolfe on Lafferty']],
+    ['st-louis', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p16', 'Gary K. Wolfe on Lafferty']],
+    ['stranahan-patrick-j', ['54-misc-laff-gary-k-wolfe-on-lafferty', 'gw54p18', 'Gary K. Wolfe on Lafferty']],
     ['confession', ['what-terry-carr-saw', 'carr-ref-11', 'What Terry Carr Saw']],
     ['transport-of-finnegan', ['what-terry-carr-saw', 'tc0018', 'What Terry Carr Saw']],
     ['delancy-doll', ['what-terry-carr-saw', 'vtmxn53900', 'What Terry Carr Saw']],
